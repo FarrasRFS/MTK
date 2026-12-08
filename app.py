@@ -9,7 +9,6 @@ st.set_page_config(
 )
 
 x = sp.Symbol("x")
-C = sp.Symbol("C")
 
 # Judul aplikasi
 st.title("∫ Kalkulator Integral")
@@ -43,12 +42,6 @@ if metode == "Integral Dasar":
         m = st.number_input("Pangkat m", value=1, step=1)
 
     integran = a*x**n + b*x**m
-    langkah = [
-        f"Integral awal: {sp.latex(integran)}",
-        "Gunakan kaidah pangkat pada setiap suku.",
-        r"\int ax^n dx = \frac{ax^{n+1}}{n+1}",
-        "Integrasikan masing-masing suku."
-    ]
 
 elif metode == "Integral Substitusi 1":
     col1, col2, col3 = st.columns(3)
@@ -61,12 +54,6 @@ elif metode == "Integral Substitusi 1":
         n = st.number_input("Pangkat n", value=3, step=1)
 
     integran = (a*x+b)**n
-    langkah = [
-        r"Misalkan u=ax+b",
-        r"du=a\,dx",
-        r"dx=\frac{du}{a}",
-        r"\int (ax+b)^n dx = \frac{(ax+b)^{n+1}}{a(n+1)}+C"
-    ]
 
 elif metode == "Integral Substitusi 2":
     col1, col2, col3 = st.columns(3)
@@ -79,13 +66,6 @@ elif metode == "Integral Substitusi 2":
         n = st.number_input("Pangkat n", value=3, step=1)
 
     integran = x*(a*x**2+b)**n
-    langkah = [
-        r"Misalkan u=ax^2+b",
-        r"du=2ax\,dx",
-        r"x\,dx=\frac{du}{2a}",
-        r"\int x(ax^2+b)^n dx = "
-        r"\frac{(ax^2+b)^{n+1}}{2a(n+1)}+C"
-    ]
 
 else:
     col1, col2, col3 = st.columns(3)
@@ -98,13 +78,6 @@ else:
         n = st.number_input("Pangkat n", value=1, step=1)
 
     integran = x*(a*x+b)**n
-    langkah = [
-        r"Gunakan metode integral parsial.",
-        r"u=x,\quad dv=(ax+b)^n dx",
-        r"du=dx,\quad "
-        r"v=\frac{(ax+b)^{n+1}}{a(n+1)}",
-        r"\int u\,dv=uv-\int v\,du"
-    ]
 
 st.divider()
 
@@ -146,30 +119,118 @@ if st.button("HITUNG INTEGRAL", type="primary"):
         valid = False
 
     if valid:
+
         # Menghitung integral
         hasil = sp.integrate(integran, x)
         hasil_sederhana = sp.simplify(hasil)
 
-        # Menampilkan langkah
         st.success("Perhitungan berhasil!")
 
+        # Fungsi awal
         st.subheader("1. Fungsi Awal")
         st.latex("f(x)=" + sp.latex(integran))
 
+        # Langkah penyelesaian
         st.subheader("2. Langkah Penyelesaian")
 
-        for i, item in enumerate(langkah, 1):
-            st.write(f"Langkah {i}: {item}")
-            if item.startswith("Integral awal"):
-                st.latex(sp.latex(integran))
+        if metode == "Integral Dasar":
+            langkah = [
+                (
+                    "Tuliskan bentuk integral awal.",
+                    sp.latex(sp.Integral(integran, x))
+                ),
+                (
+                    "Pisahkan integral menjadi masing-masing suku.",
+                    sp.latex(sp.Integral(a*x**n, x)) +
+                    r" + " +
+                    sp.latex(sp.Integral(b*x**m, x))
+                ),
+                (
+                    "Gunakan kaidah pangkat pada setiap suku.",
+                    r"\int ax^n\,dx = \frac{ax^{n+1}}{n+1}+C"
+                ),
+                (
+                    "Integrasikan masing-masing suku.",
+                    r"F(x)=" + sp.latex(hasil_sederhana) + "+C"
+                )
+            ]
+
+        elif metode == "Integral Substitusi 1":
+            langkah = [
+                (
+                    "Tuliskan bentuk integral awal.",
+                    sp.latex(sp.Integral(integran, x))
+                ),
+                (
+                    "Misalkan u = ax + b.",
+                    r"u=ax+b"
+                ),
+                (
+                    "Turunkan kedua ruas untuk mendapatkan dx.",
+                    r"du=a\,dx \quad \Rightarrow \quad dx=\frac{du}{a}"
+                ),
+                (
+                    "Substitusikan dan integrasikan menggunakan kaidah pangkat.",
+                    r"F(x)=\frac{(ax+b)^{n+1}}{a(n+1)}+C"
+                )
+            ]
+
+        elif metode == "Integral Substitusi 2":
+            langkah = [
+                (
+                    "Tuliskan bentuk integral awal.",
+                    sp.latex(sp.Integral(integran, x))
+                ),
+                (
+                    "Misalkan u = ax² + b.",
+                    r"u=ax^2+b"
+                ),
+                (
+                    "Turunkan kedua ruas.",
+                    r"du=2ax\,dx \quad \Rightarrow \quad x\,dx=\frac{du}{2a}"
+                ),
+                (
+                    "Substitusikan dan integrasikan.",
+                    r"F(x)=\frac{(ax^2+b)^{n+1}}{2a(n+1)}+C"
+                )
+            ]
+
+        else:
+            v = sp.integrate((a*x+b)**n, x)
+
+            langkah = [
+                (
+                    "Tuliskan bentuk integral awal.",
+                    sp.latex(sp.Integral(integran, x))
+                ),
+                (
+                    "Tentukan u dan dv.",
+                    r"u=x,\quad dv=(ax+b)^n\,dx"
+                ),
+                (
+                    "Tentukan du dan v.",
+                    r"du=dx,\quad v=" + sp.latex(v)
+                ),
+                (
+                    "Gunakan rumus integral parsial.",
+                    r"\int u\,dv=uv-\int v\,du"
+                )
+            ]
+
+        for i, (penjelasan, rumus) in enumerate(langkah, 1):
+            st.markdown(f"**Langkah {i}**")
+            st.write(penjelasan)
+            st.latex(rumus)
 
         if metode == "Integral Parsial":
-            v = sp.integrate((a*x+b)**n, x)
-            st.write("Gunakan rumus uv - integral v du:")
+            st.write("Hasil penerapan rumus integral parsial:")
             st.latex(
-                sp.latex(x*v - sp.integrate(v, x))
+                r"F(x)=" +
+                sp.latex(hasil_sederhana) +
+                "+C"
             )
 
+        # Hasil integral tak tentu
         st.subheader("3. Hasil Integral Tak Tentu")
         st.latex(
             r"F(x)=" + sp.latex(hasil_sederhana) + "+C"
@@ -177,7 +238,7 @@ if st.button("HITUNG INTEGRAL", type="primary"):
 
         # Integral tentu
         st.subheader("4. Hasil Integral Tentu")
-        
+
         if gunakan_batas:
             bawah = int(batas_bawah)
             atas = int(batas_atas)
@@ -187,8 +248,8 @@ if st.button("HITUNG INTEGRAL", type="primary"):
             )
 
             st.latex(
-                r"F(" + str(atas) + r")-F("
-                + str(bawah) + r")"
+                r"F(" + str(atas) + r")-F(" +
+                str(bawah) + r")"
             )
 
             st.write("Hasil perhitungan:")
@@ -196,14 +257,14 @@ if st.button("HITUNG INTEGRAL", type="primary"):
                 sp.latex(sp.simplify(nilai_tentu))
             )
         else:
-            st.write("Bukan integral tentu")
+            st.write("Bukan integral tentu.")
 
         # Verifikasi turunan
         st.subheader("5. Verifikasi Hasil")
 
         turunan = sp.diff(hasil_sederhana, x)
-        st.write("Turunan dari hasil integral:")
 
+        st.write("Turunan dari hasil integral:")
         st.latex(
             r"F'(x)=" + sp.latex(turunan)
         )
@@ -216,6 +277,7 @@ if st.button("HITUNG INTEGRAL", type="primary"):
             hasil_f = sp.simplify(
                 turunan.subs(x, nilai_x)
             )
+
             hasil_asli = sp.simplify(
                 integran.subs(x, nilai_x)
             )
