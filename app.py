@@ -195,6 +195,9 @@ if st.button("HITUNG INTEGRAL", type="primary"):
             st.latex(
                 sp.latex(sp.simplify(nilai_tentu))
             )
+        else:
+            st.subheader("4. Hasil Integral Tentu")
+            st.write("Bukan integral tentu")
 
         # Verifikasi turunan
         st.subheader("5. Verifikasi Hasil")
