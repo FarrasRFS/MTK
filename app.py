@@ -176,9 +176,9 @@ if st.button("HITUNG INTEGRAL", type="primary"):
         )
 
         # Integral tentu
+        st.subheader("4. Hasil Integral Tentu")
+        
         if gunakan_batas:
-            st.subheader("4. Hasil Integral Tentu")
-
             bawah = int(batas_bawah)
             atas = int(batas_atas)
 
@@ -196,7 +196,6 @@ if st.button("HITUNG INTEGRAL", type="primary"):
                 sp.latex(sp.simplify(nilai_tentu))
             )
         else:
-            st.subheader("4. Hasil Integral Tentu")
             st.write("Bukan integral tentu")
 
         # Verifikasi turunan
